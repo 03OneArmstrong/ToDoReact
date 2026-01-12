@@ -4,6 +4,8 @@ function Component() {
 
     const [inputValor, setInputValor] = useState('')
     const [lista, setLista] = useState([])
+    const [listaFiltrada, setListaFiltrada] = useState([])
+    const [filtroActivo, setFiltroActivo] = useState('todos')
     const [filtrar, setFiltrar] = useState([
         { id: 1, nombre: 'Todos', marcar: false, valor: 'todos' },
         { id: 2, nombre: 'Hechos', marcar: false, valor: true },
@@ -19,25 +21,38 @@ function Component() {
             return;
         }
 
-        setLista((prev) => [...prev, { id: id + 1, nombre: inputValor, hecho: false }])
+        const nueva = { id: id + 1, nombre: inputValor, hecho: false }
+
+        setLista((prev) => [...prev, nueva])
+        setListaFiltrada(prev => [...prev, nueva])
         setInputValor('')
         console.log(lista);
     }
 
     const eliminarTarea = (id) => {
         setLista((prev) => prev.filter((obj) => obj.id !== id))
+        setListaFiltrada((prev) => prev.filter((obj) => obj.id !== id))
     }
 
     const marcarTarea = (id) => {
         setLista((obj) => obj.map((obj) => obj.id === id ? { ...obj, hecho: !obj.hecho } : obj))
+        setListaFiltrada((obj) => obj.map((obj) => obj.id === id ? { ...obj, hecho: !obj.hecho } : obj))
     }
 
-    const marcarCheck = (id) => {
-        setFiltrar((prev) => prev.map((obj) => obj.id === id ? {...obj, marcar: !obj.marcar}: obj))
+    const marcarCheck = (id, valor) => {
+        setFiltrar((prev) => prev.map((obj) => ({
+            ...obj,
+            marcar: obj.id === id
+        })))
+        setFiltroActivo(valor)
     }
 
-    const filtrarDatos = (objeto) => {
-        setLista((prev) => prev.filter((obj) => objeto.valor === obj.hecho ))
+    const filtrarDatos = () => {
+        if (filtroActivo === 'todos') {
+            setListaFiltrada(lista)
+        } else {
+            setListaFiltrada(lista.filter((obj) => obj.hecho === filtroActivo))
+        }
     }
 
     return (
@@ -52,25 +67,25 @@ function Component() {
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', alignItems: 'center' }}>
 
-                    {filtrar.map((obj, index) => (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '5px', alignItems: 'center' }}
-                            key={index}>
-                            <input type="checkbox"
-                                id={obj.id}
-                                checked={obj.marcar}
-                                onChange={() => marcarCheck(obj.id)}
-                            />
-                            <p>{obj.nombre}</p>
-                            <button onClick={() => filtrarDatos(obj)}>Filtrar</button>
-                        </div>
-                    ))}
+                        {filtrar.map((obj) => (
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '5px', alignItems: 'center' }}
+                                key={obj.id}>
+                                <input type="checkbox"
+                                    id={obj.id}
+                                    checked={obj.marcar}
+                                    onChange={() => marcarCheck(obj.id, obj.valor)}
+                                />
+                                <p>{obj.nombre}</p>
+                            </div>
+                        ))}
+                        <button onClick={filtrarDatos}>Filtrar</button>
                     </div>
 
                 </div>
                 {lista.length > 0 &&
                     <div style={{ border: '1px solid', borderRadius: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                         <ul style={{ margin: '10px', padding: '10px' }}>
-                            {lista.map((obj) => (
+                            {listaFiltrada.map((obj) => (
                                 <li
                                     style={{ listStyleType: 'none', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px' }}
                                     key={obj.id}>
